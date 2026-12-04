@@ -1,0 +1,424 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Floral Type Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@500;600;700&family=DM+Mono:wght@400;500&family=Playfair+Display:wght@500;600;700&family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark}
+body{
+ margin:0;background:#000;color:#fff;
+ font-family:'DM Mono',monospace;min-height:100vh;
+}
+header{
+ height:68px;padding:0 24px;display:flex;
+ align-items:center;justify-content:space-between;
+ border-bottom:1px solid #222;
+}
+.logo{font-size:14px;letter-spacing:2px}
+.logo span{color:#777}
+.header-right{display:flex;gap:9px;align-items:center}
+button,select{
+ font-family:inherit;cursor:pointer;
+}
+button{
+ color:#fff;background:#080808;border:1px solid #333;
+ border-radius:30px;padding:10px 16px;font-size:11px;
+}
+button:hover{border-color:#aaa}
+button.active{background:#fff;color:#000}
+main{
+ max-width:1700px;margin:auto;min-height:calc(100vh - 68px);
+ display:flex;flex-direction:column;
+}
+.heading{text-align:center;padding:24px 15px 8px}
+.heading h1{
+ font:600 clamp(25px,4vw,43px) 'Playfair Display',serif;
+ margin:0 0 8px;
+}
+.heading p{font-size:11px;color:#888;margin:0}
+.editor{
+ width:min(720px,94%);margin:20px auto 12px;
+ display:grid;grid-template-columns:1fr auto;gap:9px;
+}
+#textInput{
+ min-width:0;width:100%;background:#111;color:#fff;
+ border:1px solid #393939;border-radius:10px;
+ padding:14px 16px;font:14px 'DM Mono',monospace;
+ outline:none;
+}
+#textInput:focus{border-color:#aaa}
+#clearText{border-radius:10px}
+.controls{
+ display:flex;justify-content:center;align-items:center;
+ gap:12px;flex-wrap:wrap;padding:4px 15px 15px;
+}
+.controls label{font-size:10px;color:#999}
+select{
+ background:#111;color:white;border:1px solid #333;
+ padding:9px;border-radius:8px;font-size:11px;
+}
+input[type=range]{width:85px;accent-color:#fff}
+.stage{
+ width:100%;flex:1;min-height:350px;
+ display:flex;align-items:center;justify-content:center;
+ padding:8px 16px;
+}
+canvas{
+ display:block;width:100%;height:auto;
+ max-height:calc(100vh - 330px);
+ object-fit:contain;
+}
+.bottom{
+ min-height:68px;padding:12px 24px;
+ display:flex;align-items:center;justify-content:space-between;
+ gap:14px;border-top:1px solid #222;
+}
+.hints{display:flex;gap:16px;flex-wrap:wrap}
+.hints span{font-size:9px;color:#888}
+.right-bottom{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.palette{display:flex;gap:8px;padding:7px 10px;border:1px solid #333;border-radius:30px}
+.swatch{
+ width:17px;height:17px;border-radius:50%;padding:0;
+ border:2px solid #555;
+}
+.swatch.active{outline:1px solid white;outline-offset:3px}
+.export{display:flex;gap:7px}
+.export button{padding:10px 15px}
+.note{text-align:center;color:#555;font-size:9px;padding:0 12px 12px}
+@media(max-width:700px){
+ header{height:58px;padding:0 12px}
+ .logo{font-size:11px}
+ header button{padding:8px 10px;font-size:9px}
+ .heading{padding-top:22px}
+ .editor{margin-top:16px}
+ .controls{gap:8px}
+ .controls label{font-size:9px}
+ input[type=range]{width:65px}
+ .stage{min-height:300px;padding:5px}
+ canvas{max-height:none}
+ .bottom{padding:12px;flex-direction:column;align-items:center}
+ .hints{justify-content:center;gap:10px}
+ .right-bottom{justify-content:center}
+ .hints span{font-size:8px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">FLORAL TYPE <span>/ STUDIO</span></div>
+ <div class="header-right">
+  <button id="reset">Reset</button>
+  <button id="poster">Poster</button>
+ </div>
+</header>
+
+<main>
+ <div class="heading">
+  <h1>Let your words bloom.</h1>
+  <p>Write anything. Watch your garden grow.</p>
+ </div>
+
+ <div class="editor">
+  <input id="textInput" type="text" maxlength="50"
+   value="MUTAHIR" placeholder="Type anything here...">
+  <button id="clearText">Clear</button>
+ </div>
+
+ <div class="controls">
+  <label>FONT
+   <select id="font">
+    <option value="Bodoni Moda">Bodoni Moda</option>
+    <option value="Playfair Display">Playfair Display</option>
+    <option value="Cormorant Garamond">Cormorant</option>
+    <option value="DM Sans">DM Sans</option>
+   </select>
+  </label>
+  <label>SIZE <input id="size" type="range" min="65" max="210" value="175"></label>
+  <label>GROWTH <input id="growth" type="range" min="10" max="100" value="100"></label>
+  <label>VINES <input id="density" type="range" min="2" max="12" value="8"></label>
+ </div>
+
+ <section class="stage">
+  <canvas id="art" width="1600" height="850"></canvas>
+ </section>
+
+ <div class="bottom">
+  <div class="hints">
+   <span>TYPE TO GROW</span>
+   <span>BACKSPACE TO EDIT</span>
+   <span>SPACE FOR SPACES</span>
+  </div>
+  <div class="right-bottom">
+   <div class="palette" id="palette">
+    <button class="swatch active" data-id="0" style="background:#ed1717"></button>
+    <button class="swatch" data-id="1" style="background:#e9c5ae"></button>
+    <button class="swatch" data-id="2" style="background:#3548aa"></button>
+    <button class="swatch" data-id="3" style="background:#a32ac5"></button>
+    <button class="swatch" data-id="4" style="background:#e9a400"></button>
+    <button class="swatch" data-id="5" style="background:#498c70"></button>
+    <button class="swatch" data-id="6" style="background:#a91414"></button>
+    <button class="swatch" data-id="7" style="background:#d4c69a"></button>
+    <button class="swatch" data-id="8" style="background:#b66b83"></button>
+    <button class="swatch" data-id="9" style="background:#ddd"></button>
+   </div>
+   <div class="export">
+    <button id="downloadPNG">PNG</button>
+    <button id="downloadSVG">SVG</button>
+   </div>
+  </div>
+ </div>
+ <div class="note">YOUR WORDS · YOUR GARDEN · YOUR CREATION</div>
+</main>
+
+<script>
+const canvas=document.getElementById('art');
+const ctx=canvas.getContext('2d');
+const textInput=document.getElementById('textInput');
+
+let text=textInput.value;
+let selectedPalette=0;
+let posterMode=false;
+let growthProgress=1;
+let targetGrowth=1;
+let lastTime=0;
+
+const palettes=[
+ {rose:'#ed1717',vine:'#2455ff',detail:'#ffd4c5',leaf:'#315cff'},
+ {rose:'#e9c5ae',vine:'#d5a28c',detail:'#fff0d9',leaf:'#b87968'},
+ {rose:'#3548aa',vine:'#5273ff',detail:'#dce4ff',leaf:'#5977ee'},
+ {rose:'#a32ac5',vine:'#7b45d5',detail:'#f5c5ff',leaf:'#ad70e9'},
+ {rose:'#e9a400',vine:'#d48c18',detail:'#fff0a7',leaf:'#e5ad31'},
+ {rose:'#498c70',vine:'#2c9479',detail:'#c9f2d7',leaf:'#51ac87'},
+ {rose:'#a91414',vine:'#b83d37',detail:'#ffc5bd',leaf:'#e06b59'},
+ {rose:'#d4c69a',vine:'#b2a071',detail:'#fff4d1',leaf:'#c4b17e'},
+ {rose:'#b66b83',vine:'#b66b83',detail:'#ffe1e9',leaf:'#d38aa3'},
+ {rose:'#ddd',vine:'#bfc6dc',detail:'#fff',leaf:'#e2e5f2'}
+];
+
+function random(n){return Math.sin(n*127.1+311.7)*43758.5453%1}
+function rand(n){return Math.abs(random(n))}
+function settings(){
+ return {
+  size:+document.getElementById('size').value,
+  density:+document.getElementById('density').value,
+  growth:+document.getElementById('growth').value/100,
+  font:document.getElementById('font').value
+ };
+}
+
+function drawLeaf(x,y,angle,size,color){
+ ctx.save();
+ ctx.translate(x,y);ctx.rotate(angle);
+ ctx.beginPath();
+ ctx.moveTo(0,0);
+ ctx.quadraticCurveTo(size*.8,-size*.9,size*1.7,0);
+ ctx.quadraticCurveTo(size*.8,size*.9,0,0);
+ ctx.fillStyle=color;ctx.fill();
+ ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(size*1.6,0);
+ ctx.strokeStyle='#101a67';ctx.lineWidth=1.2;ctx.stroke();
+ ctx.restore();
+}
+
+function drawRose(x,y,size,p,seed){
+ ctx.save();ctx.translate(x,y);
+ ctx.beginPath();
+ for(let i=0;i<=100;i++){
+  let a=i*Math.PI*2/100;
+  let r=size*(.82+.10*Math.sin(a*7+seed)+.07*Math.sin(a*11));
+  let px=Math.cos(a)*r,py=Math.sin(a)*r*.76;
+  if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+ }
+ ctx.closePath();ctx.fillStyle=p.rose;ctx.fill();
+
+ // Decorative white rose pattern
+ ctx.strokeStyle=p.detail;
+ ctx.lineWidth=Math.max(1.4,size*.035);
+ ctx.beginPath();
+ for(let i=0;i<125;i++){
+  let a=i*.11,r=size*.02+i*size*.0038;
+  let px=Math.cos(a)*r,py=Math.sin(a)*r*.76;
+  if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+ }
+ ctx.stroke();
+ ctx.beginPath();ctx.ellipse(0,0,size*.13,size*.1,0,0,Math.PI*2);ctx.stroke();
+ ctx.restore();
+}
+
+function drawStem(x,y,top,curve,seed,p,progress){
+ const endY=y+(top-y)*progress;
+ const pts=[];
+ for(let i=0;i<=40;i++){
+  let t=i/40;
+  let yy=y+(endY-y)*t;
+  let xx=x+Math.sin(t*Math.PI)*curve+Math.sin(t*5+seed)*6;
+  pts.push([xx,yy]);
+ }
+ ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);
+ for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);
+ ctx.strokeStyle=p.vine;ctx.lineWidth=5;ctx.lineCap='round';ctx.stroke();
+
+ for(let j=5;j<39;j+=5){
+  let t=j/40;
+  if(t>progress)continue;
+  let yy=y+(endY-y)*t;
+  let xx=x+Math.sin(t*Math.PI)*curve+Math.sin(t*5+seed)*6;
+  let side=j%2===0?1:-1;
+  ctx.beginPath();ctx.moveTo(xx,yy);
+  ctx.quadraticCurveTo(xx+side*15,yy-12,xx+side*19,yy-22);
+  ctx.strokeStyle=p.vine;ctx.lineWidth=3;ctx.stroke();
+  drawLeaf(xx+side*19,yy-22,side*.55,11,p.leaf);
+  if(j%10===5)drawLeaf(xx-side*12,yy-34,-side*.65,9,p.leaf);
+ }
+}
+
+function drawGarden(p,s,textWidth){
+ const count=Math.min(s.density,Math.max(2,Math.ceil(text.length*.7)));
+ const left=800-textWidth/2-45;
+ const right=800+textWidth/2+45;
+ const width=Math.max(100,right-left);
+
+ for(let i=0;i<count;i++){
+  let seed=i+1;
+  let x=left+(i/(count-1||1))*width;
+  let y=470+rand(seed)*65;
+  let top=170+rand(seed+4)*160;
+  let curve=(rand(seed+8)-.5)*190;
+  let progress=s.growth;
+  drawStem(x,y,top,curve,seed,p,progress);
+
+  if(progress>.12){
+   let flowerX=x+Math.sin(Math.PI)*curve+Math.sin(5+seed)*6;
+   let flowerY=y+(top-y)*progress;
+   drawRose(flowerX,flowerY,24+rand(seed+10)*25,p,seed);
+  }
+
+  for(let b=0;b<2;b++){
+   let t=.32+b*.29;
+   if(t>progress)continue;
+   let yy=y+(top-y)*t;
+   let xx=x+Math.sin(t*Math.PI)*curve+Math.sin(t*5+seed)*6;
+   let bx=xx+(b===0?-1:1)*(27+rand(seed+b)*20);
+   let by=yy-43-rand(seed+b+4)*20;
+   ctx.beginPath();ctx.moveTo(xx,yy);ctx.lineTo(bx,by);
+   ctx.strokeStyle=p.vine;ctx.lineWidth=3;ctx.stroke();
+   drawRose(bx,by,13+rand(seed+b+6)*11,p,seed+b+20);
+  }
+ }
+}
+
+function draw(){
+ const s=settings();
+ const p=palettes[selectedPalette];
+ ctx.clearRect(0,0,1600,850);
+ ctx.fillStyle='#000';ctx.fillRect(0,0,1600,850);
+
+ let size=s.size;
+ ctx.font=`600 ${size}px "${s.font}",serif`;
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ while(ctx.measureText(text||' ').width>1400&&size>30){
+  size-=4;ctx.font=`600 ${size}px "${s.font}",serif`;
+ }
+ const width=ctx.measureText(text||' ').width;
+
+ if(!posterMode && text.trim()){
+  drawGarden(p,s,width);
+ }
+
+ ctx.fillStyle='#fff';
+ ctx.fillText(text,800,425);
+}
+
+function animate(now){
+ if(now-lastTime>25){
+  if(growthProgress<targetGrowth){
+   growthProgress=Math.min(targetGrowth,growthProgress+.025);
+  }else if(growthProgress>targetGrowth){
+   growthProgress=Math.max(targetGrowth,growthProgress-.04);
+  }
+  draw();
+  lastTime=now;
+ }
+ requestAnimationFrame(animate);
+}
+
+function updateText(){
+ text=textInput.value;
+ targetGrowth=Math.min(1,.15+text.length*.035);
+ draw();
+}
+textInput.addEventListener('input',updateText);
+
+document.getElementById('clearText').onclick=()=>{
+ textInput.value='';
+ updateText();
+ textInput.focus();
+};
+
+document.getElementById('reset').onclick=()=>{
+ textInput.value='MUTAHIR';
+ document.getElementById('size').value=175;
+ document.getElementById('growth').value=100;
+ document.getElementById('density').value=8;
+ document.getElementById('font').value='Bodoni Moda';
+ selectedPalette=0;
+ document.querySelectorAll('.swatch').forEach(b=>b.classList.remove('active'));
+ document.querySelector('.swatch[data-id="0"]').classList.add('active');
+ posterMode=false;
+ targetGrowth=1;
+ growthProgress=0;
+ updateText();
+};
+
+document.getElementById('poster').onclick=()=>{
+ posterMode=!posterMode;
+ document.getElementById('poster').classList.toggle('active',posterMode);
+ draw();
+};
+
+['size','growth','density','font'].forEach(id=>{
+ document.getElementById(id).addEventListener('input',draw);
+});
+
+document.querySelectorAll('.swatch').forEach(b=>{
+ b.onclick=()=>{
+  document.querySelectorAll('.swatch').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  selectedPalette=Number(b.dataset.id);
+  draw();
+ };
+});
+
+function savePNG(){
+ draw();
+ const a=document.createElement('a');
+ a.download='floral-type-art.png';
+ a.href=canvas.toDataURL('image/png');
+ a.click();
+}
+function saveSVG(){
+ draw();
+ const data=canvas.toDataURL('image/png');
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="850"><image href="${data}" width="1600" height="850"/></svg>`;
+ const blob=new Blob([svg],{type:'image/svg+xml'});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');
+ a.href=url;a.download='floral-type-art.svg';a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+document.getElementById('downloadPNG').onclick=savePNG;
+document.getElementById('downloadSVG').onclick=saveSVG;
+
+document.fonts.ready.then(()=>{
+ updateText();
+ requestAnimationFrame(animate);
+});
+</script>
+</body>
+</html>
